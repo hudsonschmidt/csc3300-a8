@@ -1,6 +1,5 @@
-#use "topfind";;
-#require "sexplib";;
-open Sexplib;;
+(* # require "sexplib";;
+# open Sexplib;; *)
 
 (* Expressions *)
 type exprC = 
@@ -24,11 +23,14 @@ and binding = {name : string; v : value}
 and env = binding list
 
 (* lookup *)
-(* extend *)
 let rec lookup (x : string) (env : env) : value =
     match env with
     | [] -> failwith ("unbound identifier: " ^ x)
     | {name; v} :: rest -> if name = x then v else lookup x rest
+
+(* extend *)
+let extend (x : binding) (env : env) : env =
+    x :: env
 
 (* top environment *)
 let top_env : env =
@@ -43,9 +45,6 @@ let top_env : env =
     {name = "substring"; v = PrimV {op = "substring"}};
     {name = "strlen"; v = PrimV {op = "strlen"}};
     {name = "error"; v = PrimV {op = "error"}}]
-
-
-
 
 (* 
 type sexp =
@@ -62,4 +61,7 @@ let () =
     assert (IfC { test = NumC { n = 3.0 }; 
                 thn = IdC { x = "a" }; 
                 els = StrC { s = "abc" }} = IfC { test = NumC { n = 3.0 }; 
-                thn = IdC { x = "a" }; els = StrC { s = "abc" }})
+                thn = IdC { x = "a" }; els = StrC { s = "abc" }});
+    assert (lookup "x" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 3.0 });
+    assert (lookup "y" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 4.0 });
+    assert (extend {name = "z"; v = NumV { n = 5.0 }} [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = [{name = "z"; v = NumV { n = 5.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}])
