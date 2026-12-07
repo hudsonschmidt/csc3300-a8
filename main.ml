@@ -1,5 +1,6 @@
 (* # require "sexplib";;
 # open Sexplib;; *)
+(* open OUnit2 *)
 
 (* Expressions *)
 type exprC = 
@@ -55,14 +56,11 @@ let serialize (v : value) : string =
     | ClosV {params; body; env} -> "#<closure>"
     | PrimV {op} -> "#<primop>"
 
-
 (* 
 type sexp =
   | Atom of string
   | List of sexp list (** Nested list. *)
 *)
-
-
 
 (* arith *)
 let arith (op : string) (l : value) (r : value) : value = 
@@ -76,6 +74,12 @@ let arith (op : string) (l : value) (r : value) : value =
         | "<=" -> BoolV {b = x <= y}
         | _ -> failwith "DRMG: unknown operator")
     | _, _ -> failwith "DRMG: expects two numbers"
+
+(* strlen *)
+let drmg_strlen (s : value) : value =
+    match s with
+    | StrV {s} -> NumV {n = float_of_int (String.length s)}
+    |_ -> failwith "DRMG: expects a string"
 
 (* equal *)
 let drmg_equal (a : value) (b : value) : bool = 
@@ -124,9 +128,16 @@ assert (serialize (StrV { s = "hello" }) = "\"hello\"");
 assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = "#<closure>");
 assert (serialize (PrimV { op = "+" }) = "#<primop>");
 
+(* strlen Test Cases *)
+assert (drmg_strlen (StrV { s = "hello" }) = NumV { n = 5.0 });
+assert (drmg_strlen (StrV { s = "xd" }) = NumV { n = 2.0 });
+assert (drmg_strlen (StrV { s = "" }) = NumV { n = 0.0 });
+
+(* equal Test Cases *)
+
 (* Error Test Cases *)
 (* Needs OUint2 for testing *)
-(* assert (drmg_error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
+(* assert_raises (drmg_error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
 assert (drmg_error (BoolV { b = true }) = failwith "DRMG user-error: true");
 assert (drmg_error (BoolV { b = false }) = failwith "DRMG user-error: false");
 assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG user-error: \"got your nose\"");
