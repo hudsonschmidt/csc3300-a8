@@ -46,11 +46,44 @@ let top_env : env =
     {name = "strlen"; v = PrimV {op = "strlen"}};
     {name = "error"; v = PrimV {op = "error"}}]
 
+(* serialize *)
+let serialize (v : value) : string =
+    match v with
+    | NumV {n} -> string_of_float n
+    | BoolV {b} -> string_of_bool b
+    | StrV {s} -> "\"" ^ s ^ "\""
+    | ClosV {params; body; env} -> "#<closure>"
+    | PrimV {op} -> "#<primop>"
+
+
 (* 
 type sexp =
   | Atom of string
   | List of sexp list (** Nested list. *)
 *)
+
+
+
+(* arith *)
+let arith (op : string) (l : value) (r : value) : value = 
+    match l, r with 
+    | NumV {n = x}, NumV {n = y} -> 
+        (match op with
+        | "+" -> NumV {n = x +. y}
+        | "-" -> NumV {n = x -. y}
+        | "*" -> NumV {n = x *. y}
+        | "/" -> if y = 0.0 then failwith "DRMG: division by zero" else NumV {n = x /. y}
+        | "<=" -> BoolV {b = x <= y}
+        | _ -> failwith "DRMG: unknown operator")
+    | _, _ -> failwith "DRMG: expects two numbers"
+
+(* equal *)
+let drmg_equal (a : value) (b : value) : bool = 
+    match a, b with 
+    | NumV {n = x}, NumV {n = y} -> x = y
+    | BoolV {b = x}, BoolV {b = y} -> x = y
+    | StrV {s = x}, StrV {s = y} -> x = y
+    | _, _ -> false
 
 
 (* Expression Test Cases *)
@@ -76,4 +109,12 @@ let () =
 (* Lookup and Extend Test Cases *)
     assert (lookup "x" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 3.0 });
     assert (lookup "y" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 4.0 });
-    assert (extend {name = "z"; v = NumV { n = 5.0 }} [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = [{name = "z"; v = NumV { n = 5.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}])
+    assert (extend {name = "z"; v = NumV { n = 5.0 }} [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = [{name = "z"; v = NumV { n = 5.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}]);
+    
+
+(* Serialize Test Cases *)
+assert (serialize (NumV { n = 10.0 }) = "10.");
+assert (serialize (BoolV { b = true }) = "true");
+assert (serialize (StrV { s = "hello" }) = "\"hello\"");
+assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = "#<closure>");
+assert (serialize (PrimV { op = "+" }) = "#<primop>");
