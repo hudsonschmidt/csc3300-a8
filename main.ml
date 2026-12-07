@@ -151,11 +151,12 @@ let check_names (names : string list) (s : sexp) : string list =
     else names
 
 (* return an expression parsed from a sexp *)
-let parse (s : sexp) : exprC =
+let rec parse (s : sexp) : exprC =
     match s with
     | SNum n -> NumC {n}
     | SSym x -> IdC {x}
     | SStr s -> StrC {s}
+    | SList [SSym "if"; test; thn; els] -> IfC {test = parse (test); thn = parse (thn); els = parse (els)}
     | _ -> failwith ("DRMG: can't parse " ^ string_of_sexp s)
 
 (* return the value of expression e and look up vars in env *)
@@ -285,7 +286,8 @@ assert (string_of_sexp (SList [SNum 5.0]) = "{5}");
 assert (parse (SNum 5.0) = NumC { n = 5.0 });
 assert (parse (SSym "x") = IdC { x = "x" });
 assert (parse (SStr "hello") = StrC { s = "hello" });
-
+assert (parse (SList [SSym "if"; SNum 1.0; SSym "x"; SSym "y"]) = IfC { test = NumC { n = 1.0 }; thn = IdC { x = "x" }; els = IdC { x = "y" }});
+assert (parse (SList [SSym "if"; SNum 1.0; SStr "hello"; SStr "world"]) = IfC { test = NumC { n = 1.0 }; thn = StrC { s = "hello" }; els = StrC { s = "world" }});
 
 (* interp Test Cases *)
 assert (interp (NumC { n = 3.0 }) top_env = NumV { n = 3.0 });
