@@ -131,6 +131,13 @@ let apply_prim (op : string) (args : value list) : value =
     | "error", [v] -> drmg_error v
     | _, _ -> failwith ("DRMG: wrong number of arguments to " ^ op)
 
+(* return an expression parsed from a sexp *)
+let parse (s : sexp) : exprC =
+    match s with
+    | SNum n -> NumC {n}
+    | SSym x -> IdC {x}
+    | SStr s -> StrC {s}
+    | _ -> failwith ("DRMG: can't parse " ^ string_of_sexp s)
 
 (* return the value of expression e and look up vars in env *)
 let rec interp (e : exprC) (env : env) : value =
@@ -255,6 +262,12 @@ assert (string_of_sexp (SStr "") = "\"\"");
 assert (string_of_sexp (SList []) = "{}");
 assert (string_of_sexp (SList [SNum 5.0]) = "{5}");
 
+(* parse Test Cases *)
+assert (parse (SNum 5.0) = NumC { n = 5.0 });
+assert (parse (SSym "x") = IdC { x = "x" });
+assert (parse (SStr "hello") = StrC { s = "hello" });
+
+
 (* interp Test Cases *)
 assert (interp (NumC { n = 3.0 }) top_env = NumV { n = 3.0 });
 assert (interp (StrC { s = "abc" }) top_env = StrV { s = "abc" });
@@ -265,7 +278,6 @@ assert (interp (IfC { test = IdC { x = "true" }; thn = NumC { n = 1.0 }; els = N
         NumV { n = 1.0 });
 assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args = [NumC { n = 3.0 }]}) top_env =
         NumV { n = 3.0 });
-
 
 (* check_dups Test Cases*)
 assert (check_dups [] (SList []) = ());
