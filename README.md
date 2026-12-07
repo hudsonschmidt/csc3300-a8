@@ -1,1 +1,7 @@
-# csc3300-a8
+# Assignment 8 - CSC 3300
+## Hudson Schmidt, Fernando Guizar, Adan Silva
+
+https://docs.google.com/document/d/1aTtEJpouaWfo3ByrfW-8NPN0BUJkhVhdMuL7agXnB3c/edit?usp=sharing
+
+extension for vscode:
+https://marketplace.visualstudio.com/items?itemName=ocamllabs.ocaml-platform
