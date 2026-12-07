@@ -19,4 +19,8 @@ and binding = { name : string; v : value }
 and env = binding list
 
 (* Test Cases *)
-let () = assert (NumC { n = 3.0 } = NumC { n = 3.0 })
+let () = 
+    assert (NumC { n = 3.0 } = NumC { n = 3.0 });
+    assert (IdC { x = "a" } = IdC { x = "a" });
+    assert (StrC { s = "abc" } = StrC { s = "abc" });
+    assert (IfC { test = NumC { n = 3.0 }; thn = IdC { x = "a" }; els = StrC { s = "abc" }} = IfC { test = NumC { n = 3.0 }; thn = IdC { x = "a" }; els = StrC { s = "abc" }})
