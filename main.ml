@@ -76,8 +76,6 @@ let rec string_of_sexp (s : sexp) : string =
         "{" ^ String.concat " " (List.map string_of_sexp xs) ^ "}"
 
 (* apply bin primitive op to l and r and error if either isn't a number or on div by zero *)
-
-(* arith *)
 let arith (op : string) (l : value) (r : value) : value = 
     match l, r with 
     | NumV {n = x}, NumV {n = y} -> 
@@ -130,6 +128,27 @@ let apply_prim (op : string) (args : value list) : value =
     | "substring", [s; a; b] -> drmg_substring s a b
     | "error", [v] -> drmg_error v
     | _, _ -> failwith ("DRMG: wrong number of arguments to " ^ op)
+
+(* words that can't be used for identifier *)
+let reserved_words = ["if"; "="; "local"; "%"; "->"; "in"]
+
+(* return true if s is allowed for identifier *)
+let valid_id (s : string) : bool =
+    not (List.mem s reserved_words)
+
+(* return true if lst has any element that appears more than once *)
+let rec has_duplicates (lst : string list) : bool =
+    match lst with
+    | [] -> false
+    | first :: rest -> List.mem first rest || has_duplicates rest
+
+(* return list of names unchanged if they're all valid and distinct otherwise signal error *)
+let check_names (names : string list) (s : sexp) : string list =
+    if not (List.for_all valid_id names) then
+        failwith ("DRMG: reserved word used as a name in " ^ string_of_sexp s)
+    else if has_duplicates names then
+        failwith ("DRMG: duplicate name in " ^ string_of_sexp s)
+    else names
 
 (* return an expression parsed from a sexp *)
 let parse (s : sexp) : exprC =
