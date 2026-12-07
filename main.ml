@@ -75,6 +75,19 @@ let arith (op : string) (l : value) (r : value) : value =
         | _ -> failwith "DRMG: unknown operator")
     | _, _ -> failwith "DRMG: expects two numbers"
 
+(* substring *)
+let drmg_substring (s : value) (start : value) (len : value) : value =
+    match s, start, len with
+    | StrV {s}, NumV {n = start}, NumV {n = len} ->
+        let start_int = int_of_float start in
+        let len_int = int_of_float len in
+        if start_int < 0 || len_int < 0 || start_int + len_int > String.length s then
+            failwith "DRMG: substring out of bounds"
+        else
+            StrV {s = String.sub s start_int len_int}
+    | _, _, _ -> failwith "DRMG: expects a string and two numbers"
+
+
 (* strlen *)
 let drmg_strlen (s : value) : value =
     match s with
@@ -91,7 +104,7 @@ let drmg_equal (a : value) (b : value) : bool =
 
 (* error *)
 let drmg_error (v : value) : value =
-    let msg = serialize v in failwith ("DRMG user-error: " ^ msg)
+    let msg = serialize v in failwith ("DRMG: user-error: " ^ msg)
 
 
 
@@ -154,13 +167,16 @@ assert (drmg_strlen (StrV { s = "hello" }) = NumV { n = 5.0 });
 assert (drmg_strlen (StrV { s = "xd" }) = NumV { n = 2.0 });
 assert (drmg_strlen (StrV { s = "" }) = NumV { n = 0.0 });
 
+(* substring Test Cases *)
+assert (drmg_substring (StrV { s = "hello" }) (NumV { n = 1.0 }) (NumV { n = 3.0 }) = StrV { s = "ell" });
+
 (* equal Test Cases *)
 
 (* Error Test Cases *)
 (* Needs OUint2 for testing *)
-(* assert_raises (drmg_error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
-assert (drmg_error (BoolV { b = true }) = failwith "DRMG user-error: true");
-assert (drmg_error (BoolV { b = false }) = failwith "DRMG user-error: false");
-assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG user-error: \"got your nose\"");
-assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG user-error: #<closure>");
-assert (drmg_error (PrimV { op = "+" }) = failwith "DRMG user-error: #<primop>"); *)
+(* assert_raises (drmg_error (NumV { n = 3.0 }) = failwith "DRMG: user-error: 3.0");
+assert (drmg_error (BoolV { b = true }) = failwith "DRMG: user-error: true");
+assert (drmg_error (BoolV { b = false }) = failwith "DRMG: user-error: false");
+assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG: user-error: \"got your nose\"");
+assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG: user-error: #<closure>");
+assert (drmg_error (PrimV { op = "+" }) = failwith "DRMG: user-error: #<primop>"); *)
