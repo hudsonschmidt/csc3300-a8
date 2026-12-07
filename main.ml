@@ -15,4 +15,5 @@ type value =
     | ClosV of {params : string list; body : exprC; env : env}
     | PrimV of {op : string}
 
-and env = (string * value) list
+and binding = { name : string; v : value }
+and env = binding list
