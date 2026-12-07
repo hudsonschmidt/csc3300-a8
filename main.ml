@@ -1,3 +1,6 @@
+# require "sexplib";;
+# open Sexplib;;
+
 (* Expressions *)
 type exprC = 
     | NumC of {n : float}
@@ -15,8 +18,23 @@ type value =
     | ClosV of {params : string list; body : exprC; env : env}
     | PrimV of {op : string}
 
-and binding = { name : string; v : value }
+(* Environment *)
+and binding = {name : string; v : value}
 and env = binding list
+
+(* lookup *)
+(* extend *)
+
+
+
+
+
+(* 
+type sexp =
+  | Atom of string
+  | List of sexp list (** Nested list. *)
+*)
+
 
 (* Test Cases *)
 let () = 
