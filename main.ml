@@ -1,5 +1,6 @@
-# require "sexplib";;
-# open Sexplib;;
+#use "topfind";;
+#require "sexplib";;
+open Sexplib;;
 
 (* Expressions *)
 type exprC = 
@@ -41,4 +42,7 @@ let () =
     assert (NumC { n = 3.0 } = NumC { n = 3.0 });
     assert (IdC { x = "a" } = IdC { x = "a" });
     assert (StrC { s = "abc" } = StrC { s = "abc" });
-    assert (IfC { test = NumC { n = 3.0 }; thn = IdC { x = "a" }; els = StrC { s = "abc" }} = IfC { test = NumC { n = 3.0 }; thn = IdC { x = "a" }; els = StrC { s = "abc" }})
+    assert (IfC { test = NumC { n = 3.0 }; 
+                thn = IdC { x = "a" }; 
+                els = StrC { s = "abc" }} = IfC { test = NumC { n = 3.0 }; 
+                thn = IdC { x = "a" }; els = StrC { s = "abc" }})
