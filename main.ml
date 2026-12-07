@@ -76,15 +76,15 @@ let arith (op : string) (l : value) (r : value) : value =
     | _, _ -> failwith "DRMG: expects two numbers"
 
 (* substring *)
-let drmg_substring (s : value) (start : value) (len : value) : value =
-    match s, start, len with
-    | StrV {s}, NumV {n = start}, NumV {n = len} ->
+let drmg_substring (s : value) (start : value) (ending : value) : value =
+    match s, start, ending with
+    | StrV {s}, NumV {n = start}, NumV {n = ending} ->
         let start_int = int_of_float start in
-        let len_int = int_of_float len in
-        if start_int < 0 || len_int < 0 || start_int + len_int > String.length s then
+        let ending_int = int_of_float ending in
+        if start_int < 0 || ending_int < 0 || start_int > ending_int || ending_int > String.length s then
             failwith "DRMG: substring out of bounds"
         else
-            StrV {s = String.sub s start_int len_int}
+            StrV {s = String.sub s start_int (ending_int - start_int)}
     | _, _, _ -> failwith "DRMG: expects a string and two numbers"
 
 
@@ -168,7 +168,9 @@ assert (drmg_strlen (StrV { s = "xd" }) = NumV { n = 2.0 });
 assert (drmg_strlen (StrV { s = "" }) = NumV { n = 0.0 });
 
 (* substring Test Cases *)
-assert (drmg_substring (StrV { s = "hello" }) (NumV { n = 1.0 }) (NumV { n = 3.0 }) = StrV { s = "ell" });
+assert (drmg_substring (StrV { s = "hello" }) (NumV { n = 1.0 }) (NumV { n = 3.0 }) = StrV { s = "el" });
+assert (drmg_substring (StrV { s = "got your nose" }) (NumV { n = 9.0 }) (NumV { n = 13.0 }) = StrV { s = "nose" });
+assert (drmg_substring (StrV { s = "We got OCaml Assignment 4 after GTA VI" }) (NumV { n = 32.0 }) (NumV { n = 35.0 }) = StrV { s = "GTA" });
 
 (* equal Test Cases *)
 
