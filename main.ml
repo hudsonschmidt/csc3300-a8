@@ -68,8 +68,11 @@ let () =
             AppC { f = NumC { n = 3.0 }; args = [IdC { x = "a" }; IdC { x = "b"}; IdC { x = "c" }]});
 
 (* Values *)
-
-
+    assert (NumV { n = 6.0 } = NumV { n = 6.0 });
+    assert (BoolV { b = true } = BoolV { b = true});
+    assert (StrV { s = "def"} = StrV { s = "def"});
+    assert (ClosV { params = ["de";"ef";"fg"]; body = NumC { n = 6.0 }; env = [{ name = "Tom"; v = NumV { n = 40.0 }}; {name = "Jerry"; v = NumV { n = 30.0 }}]} =
+            ClosV { params = ["de";"ef";"fg"]; body = NumC { n = 6.0 }; env = [{ name = "Tom"; v = NumV { n = 40.0 }}; {name = "Jerry"; v = NumV { n = 30.0 }}]});
 (* Lookup and Extend Test Cases *)
     assert (lookup "x" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 3.0 });
     assert (lookup "y" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 4.0 });
