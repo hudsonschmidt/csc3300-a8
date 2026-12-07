@@ -61,11 +61,14 @@ let () =
     assert (IfC { test = NumC { n = 3.0 }; 
                 thn = IdC { x = "a" }; 
                 els = StrC { s = "abc" }} = IfC { test = NumC { n = 3.0 }; 
-                thn = IdC { x = "a" }; els = StrC { s = "abc" }})
+                thn = IdC { x = "a" }; els = StrC { s = "abc" }});
     assert (LamC { params = ["ab";"cd"]; body = IdC { x = "a"}} = 
             LamC {params = ["ab";"cd"]; body = IdC { x = "a"}});
     assert (AppC { f = NumC { n = 3.0 }; args = [IdC { x = "a" }; IdC { x = "b" }; IdC { x = "c" }]} =
-            AppC { f = NumC { n = 3.0 }; args = [IdC { x = "a" }; IdC { x = "b"}; IdC { x = "c" }]})
+            AppC { f = NumC { n = 3.0 }; args = [IdC { x = "a" }; IdC { x = "b"}; IdC { x = "c" }]});
+
+(* Values *)
+
 
 (* Lookup and Extend Test Cases *)
     assert (lookup "x" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 3.0 });
