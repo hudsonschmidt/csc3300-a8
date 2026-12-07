@@ -22,13 +22,13 @@ type value =
 and binding = {name : string; v : value}
 and env = binding list
 
-(* lookup *)
+(* look up a variable in the env from front to back and return the value and error if x is unbound *)
 let rec lookup (x : string) (env : env) : value =
     match env with
     | [] -> failwith ("unbound identifier: " ^ x)
     | {name; v} :: rest -> if name = x then v else lookup x rest
 
-(* extend *)
+(* return env with new binding added to the front *)
 let extend (x : binding) (env : env) : env =
     x :: env
 
@@ -36,7 +36,7 @@ let extend (x : binding) (env : env) : env =
 let extend_star (names : string list) (vals : value list) (env : env) : env =
     List.map2 (fun name v -> {name; v}) names vals @ env
 
-(* top environment *)
+(* the environment every program starts in *)
 let top_env : env =
     [{name = "true"; v = BoolV {b = true }};
     {name = "false"; v = BoolV {b = false }};
@@ -50,7 +50,7 @@ let top_env : env =
     {name = "strlen"; v = PrimV {op = "strlen"}};
     {name = "error"; v = PrimV {op = "error"}}]
 
-(* serialize *)
+(* accept any DRMG4 value v and return a string *)
 let serialize (v : value) : string =
     match v with
     | NumV {n} -> string_of_float n
@@ -58,6 +58,24 @@ let serialize (v : value) : string =
     | StrV {s} -> "\"" ^ s ^ "\""
     | ClosV _ -> "#<closure>"
     | PrimV _ -> "#<primop>"
+
+(* sexp *)
+type sexp =
+  | SNum of float
+  | SSym of string
+  | SStr of string
+  | SList of sexp list
+
+(* string_of_sexp *)
+let rec string_of_sexp (s : sexp) : string =
+    match s with
+    | SNum n -> Printf.sprintf "%g" n
+    | SSym s -> s
+    | SStr s -> Printf.sprintf "%S" s
+    | SList xs ->
+        "{" ^ String.concat " " (List.map string_of_sexp xs) ^ "}"
+
+(* apply bin primitive op to l and r and error if either isn't a number or on div by zero *)
 
 (* arith *)
 let arith (op : string) (l : value) (r : value) : value = 
@@ -72,7 +90,7 @@ let arith (op : string) (l : value) (r : value) : value =
         | _ -> failwith "DRMG: unknown operator")
     | _, _ -> failwith "DRMG: expects two numbers"
 
-(* substring *)
+(* return substring from start and end values*)
 let drmg_substring (s : value) (start : value) (ending : value) : value =
     match s, start, ending with
     | StrV {s}, NumV {n = start}, NumV {n = ending} ->
@@ -85,13 +103,13 @@ let drmg_substring (s : value) (start : value) (ending : value) : value =
     | _, _, _ -> failwith "DRMG: expects a string and two numbers"
 
 
-(* strlen *)
+(* return len of strings *)
 let drmg_strlen (s : value) : value =
     match s with
     | StrV {s} -> NumV {n = float_of_int (String.length s)}
     |_ -> failwith "DRMG: expects a string"
 
-(* equal *)
+(* return true if a and b are both numbers, booleans, or strings with same value and false otherwise *)
 let drmg_equal (a : value) (b : value) : bool = 
     match a, b with 
     | NumV {n = x}, NumV {n = y} -> x = y
@@ -114,7 +132,7 @@ let apply_prim (op : string) (args : value list) : value =
     | _, _ -> failwith ("DRMG: wrong number of arguments to " ^ op)
 
 
-(* interp *)
+(* return the value of expression e and look up vars in env *)
 let rec interp (e : exprC) (env : env) : value =
     match e with
     | NumC {n} -> NumV {n}
@@ -138,6 +156,17 @@ let rec interp (e : exprC) (env : env) : value =
         | v -> failwith ("DRMG: can't apply a non-function: " ^ serialize v))
 
 
+(* check_dups *)
+let rec check_dups (names : string list) (whole : sexp) : unit =
+    match names with
+    | [] -> ()
+    | first :: rest when List.mem first rest ->
+        failwith
+        (Printf.sprintf
+        "DRMG: duplicate identifier %s in %s"
+        first (string_of_sexp whole))
+    | _ :: rest ->
+        check_dups rest whole
 
 
 (* --- Tests --- *)    
@@ -210,3 +239,24 @@ assert_raises (Failure "DRMG: user-error: false") (fun () -> (drmg_error (BoolV 
 assert_raises (Failure "DRMG: user-error: \"got your nose\"") (fun () -> (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG: user-error: \"got your nose\""));
 assert_raises (Failure "DRMG: user-error: #<closure>") (fun () -> (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG: user-error: #<closure>"));
 assert_raises (Failure "DRMG: user-error: #<primop>") (fun () -> (drmg_error (PrimV { op = "+" }) = failwith "DRMG: user-error: #<primop>"));
+
+(* string_of_sexp test cases *)
+assert (string_of_sexp (SNum 5.0) = "5");
+assert (string_of_sexp (SNum (-10.0)) = "-10");
+assert (string_of_sexp (SSym "x") = "x");
+assert (string_of_sexp (SStr "hello") = "\"hello\"");
+assert (string_of_sexp (SStr "") = "\"\"");
+assert (string_of_sexp (SList []) = "{}");
+assert (string_of_sexp (SList [SNum 5.0]) = "{5}");
+
+(* check_dups Test Cases*)
+assert (check_dups [] (SList []) = ());
+assert (check_dups ["x"] (SSym "x") = ());
+assert (check_dups ["x"; "y"; "z"]
+        (SList [SSym "x"; SSym "y"; SSym "z"]) = ());
+
+assert_raises
+    (Failure "DRMG: duplicate identifier x in {x x}")
+    (fun () ->
+        check_dups ["x"; "x"]
+            (SList [SSym "x"; SSym "x"]));
