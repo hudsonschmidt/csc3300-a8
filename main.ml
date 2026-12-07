@@ -6,3 +6,13 @@ type exprC =
     | IfC of {test : exprC; thn : exprC; els : exprC}
     | LamC of {params : string list; body : exprC}
     | AppC of {f : exprC; args : exprC list}
+
+(* Values *)
+type value = 
+    | NumV of {n : float}
+    | BoolV of {b : bool}
+    | StrV of {s : string}
+    | ClosV of {params : string list; body : exprC; env : env}
+    | PrimV of {op : string}
+
+and env = (string * value) list
