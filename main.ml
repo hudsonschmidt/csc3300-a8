@@ -102,7 +102,7 @@ let drmg_equal (a : value) (b : value) : bool =
 
 (* error *)
 let drmg_error (v : value) : value =
-    let msg = serialize v in failwith ("DRMG user-error: " ^ msg)
+    let msg = serialize v in failwith ("DRMG: user-error: " ^ msg)
 
 (* apply the primitive named op to args and error on wrong number or kinds of args *)
 let apply_prim (op : string) (args : value list) : value =
@@ -199,13 +199,18 @@ assert (drmg_strlen (StrV { s = "hello" }) = NumV { n = 5.0 });
 assert (drmg_strlen (StrV { s = "xd" }) = NumV { n = 2.0 });
 assert (drmg_strlen (StrV { s = "" }) = NumV { n = 0.0 });
 
+(* substring Test Cases *)
+assert (drmg_substring (StrV { s = "hello" }) (NumV { n = 1.0 }) (NumV { n = 3.0 }) = StrV { s = "el" });
+assert (drmg_substring (StrV { s = "got your nose" }) (NumV { n = 9.0 }) (NumV { n = 13.0 }) = StrV { s = "nose" });
+assert (drmg_substring (StrV { s = "We got OCaml Assignment 4 after GTA VI" }) (NumV { n = 32.0 }) (NumV { n = 35.0 }) = StrV { s = "GTA" });
+
 (* equal Test Cases *)
 
 (* Error Test Cases *)
 (* Needs OUint2 for testing *)
-(* assert_raises (drmg_error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
-assert (drmg_error (BoolV { b = true }) = failwith "DRMG user-error: true");
-assert (drmg_error (BoolV { b = false }) = failwith "DRMG user-error: false");
-assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG user-error: \"got your nose\"");
-assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG user-error: #<closure>");
-assert (drmg_error (PrimV { op = "+" }) = failwith "DRMG user-error: #<primop>"); *)
+(* assert_raises (drmg_error (NumV { n = 3.0 }) = failwith "DRMG: user-error: 3.0");
+assert (drmg_error (BoolV { b = true }) = failwith "DRMG: user-error: true");
+assert (drmg_error (BoolV { b = false }) = failwith "DRMG: user-error: false");
+assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG: user-error: \"got your nose\"");
+assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG: user-error: #<closure>");
+assert (drmg_error (PrimV { op = "+" }) = failwith "DRMG: user-error: #<primop>"); *)
