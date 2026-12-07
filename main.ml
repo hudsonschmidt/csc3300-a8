@@ -94,6 +94,10 @@ let drmg_error (v : value) : value =
     let msg = serialize v in failwith ("DRMG user-error: " ^ msg)
 
 
+
+
+(* --- Tests --- *)    
+
 (* Expression Test Cases *)
 let () = 
     assert (NumC { n = 3.0 } = NumC { n = 3.0 });
@@ -119,14 +123,31 @@ let () =
     assert (lookup "x" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 3.0 });
     assert (lookup "y" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 4.0 });
     assert (extend {name = "z"; v = NumV { n = 5.0 }} [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = [{name = "z"; v = NumV { n = 5.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}]);
-    
+
+(* arith and <= *)
+    assert (arith "+" (NumV {n = 1.}) (NumV {n = 2.}) = NumV {n = 3.});
+    assert (arith "-" (NumV {n = 3.}) (NumV {n = 1.}) = NumV {n = 2.});
+    assert (arith "*" (NumV {n = 2.}) (NumV {n = 2.}) = NumV {n = 4.});
+    assert (arith "/" (NumV {n = 4.}) (NumV {n = 2.}) = NumV {n = 2.});
+
+    assert (try ignore (arith "+" (StrV {s = "a"}) (NumV {n = 1.})); false
+            with Failure msg -> msg = "DRMG: expects two numbers");
+    assert (try ignore (arith "/" (NumV {n = 4.}) (NumV {n = 0.})); false
+            with Failure msg -> msg = "DRMG: division by zero");
+    assert (try ignore (arith "~" (NumV {n = 2.}) (NumV {n = 4.})); false
+            with Failure msg -> msg = "DRMG: unknown operator");
+
+(* equal *)
+    assert (drmg_equal (NumV {n = 1.}) (NumV {n = 1.}) = true);
+    assert (drmg_equal (NumV {n = 1.}) (NumV {n = 2.}) = false);
+    assert (drmg_equal (NumV {n = 1.}) (StrV {s = "a"}) = false);
 
 (* Serialize Test Cases *)
-assert (serialize (NumV { n = 10.0 }) = "10.");
-assert (serialize (BoolV { b = true }) = "true");
-assert (serialize (StrV { s = "hello" }) = "\"hello\"");
-assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = "#<closure>");
-assert (serialize (PrimV { op = "+" }) = "#<primop>");
+    assert (serialize (NumV { n = 10.0 }) = "10.");
+    assert (serialize (BoolV { b = true }) = "true");
+    assert (serialize (StrV { s = "hello" }) = "\"hello\"");
+    assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = "#<closure>");
+    assert (serialize (PrimV { op = "+" }) = "#<primop>");
 
 (* strlen Test Cases *)
 assert (drmg_strlen (StrV { s = "hello" }) = NumV { n = 5.0 });
