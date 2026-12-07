@@ -127,7 +127,6 @@ assert (serialize (PrimV { op = "+" }) = "#<primop>");
 (* Error Test Cases *)
 (* Needs OUint2 for testing *)
 (* assert (drmg_error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
-assert (drmg_error (BoolV { b = true }) = failwith "DRMG user-error: true");
 assert (drmg_error (BoolV { b = false }) = failwith "DRMG user-error: false");
 assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG user-error: \"got your nose\"");
 assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG user-error: #<closure>");
