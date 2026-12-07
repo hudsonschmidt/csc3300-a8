@@ -197,6 +197,12 @@ let () =
     assert (lookup "y" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 4.0 });
     assert (extend {name = "z"; v = NumV { n = 5.0 }} [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = [{name = "z"; v = NumV { n = 5.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}]);
 
+(* extend_star Test Cases *)
+    assert (extend_star ["a"; "b"] [NumV { n = 1.0 }; NumV { n = 2.0 }] [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] =
+            [{name = "a"; v = NumV { n = 1.0 }}; {name = "b"; v = NumV { n = 2.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}]);
+    assert (extend_star [] [] [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] =
+            [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}]);
+
 (* arith and <= *)
     assert (arith "+" (NumV {n = 1.}) (NumV {n = 2.}) = NumV {n = 3.});
     assert (arith "-" (NumV {n = 3.}) (NumV {n = 1.}) = NumV {n = 2.});

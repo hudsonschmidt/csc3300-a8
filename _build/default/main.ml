@@ -254,9 +254,16 @@ assert (check_dups [] (SList []) = ());
 assert (check_dups ["x"] (SSym "x") = ());
 assert (check_dups ["x"; "y"; "z"]
         (SList [SSym "x"; SSym "y"; SSym "z"]) = ());
+<<<<<<< HEAD
 
 assert_raises
     (Failure "DRMG: duplicate identifier x in {x x}")
     (fun () ->
         check_dups ["x"; "x"]
             (SList [SSym "x"; SSym "x"]));
+=======
+(*assert_raises (Failure "DRMG: duplicate identifier x")
+        (fun () ->
+            check_dups ["x"; "x"]
+                (SList [SSym "x"; SSym "x"])); *)
+>>>>>>> 7af1458 (Add expect_star test cases)
