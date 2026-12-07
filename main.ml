@@ -33,6 +33,10 @@ let rec lookup (x : string) (env : env) : value =
 let extend (x : binding) (env : env) : env =
     x :: env
 
+(* return env with each x in xs bound to the matching v in vs, added to the front of the env *)
+let extend_star (names : string list) (vals : value list) (env : env) : env =
+    List.map2 (fun name v -> {name; v}) names vals @ env
+
 (* top environment *)
 let top_env : env =
     [{name = "true"; v = BoolV {b = true }};
@@ -56,12 +60,6 @@ let serialize (v : value) : string =
     | ClosV {params; body; env} -> "#<closure>"
     | PrimV {op} -> "#<primop>"
 
-(* 
-type sexp =
-  | Atom of string
-  | List of sexp list (** Nested list. *)
-*)
-
 (* arith *)
 let arith (op : string) (l : value) (r : value) : value = 
     match l, r with 
@@ -74,6 +72,19 @@ let arith (op : string) (l : value) (r : value) : value =
         | "<=" -> BoolV {b = x <= y}
         | _ -> failwith "DRMG: unknown operator")
     | _, _ -> failwith "DRMG: expects two numbers"
+
+(* substring *)
+let drmg_substring (s : value) (start : value) (ending : value) : value =
+    match s, start, ending with
+    | StrV {s}, NumV {n = start}, NumV {n = ending} ->
+        let start_int = int_of_float start in
+        let ending_int = int_of_float ending in
+        if start_int < 0 || ending_int < 0 || start_int > ending_int || ending_int > String.length s then
+            failwith "DRMG: substring out of bounds"
+        else
+            StrV {s = String.sub s start_int (ending_int - start_int)}
+    | _, _, _ -> failwith "DRMG: expects a string and two numbers"
+
 
 (* strlen *)
 let drmg_strlen (s : value) : value =
@@ -92,6 +103,40 @@ let drmg_equal (a : value) (b : value) : bool =
 (* error *)
 let drmg_error (v : value) : value =
     let msg = serialize v in failwith ("DRMG user-error: " ^ msg)
+
+(* apply the primitive named op to args and error on wrong number or kinds of args *)
+let apply_prim (op : string) (args : value list) : value =
+    match op, args with
+    | ("+" | "-" | "*" | "/" | "<="), [l; r] -> arith op l r
+    | "equal?", [l; r] -> BoolV {b = drmg_equal l r}
+    | "strlen", [s] -> drmg_strlen s
+    | "substring", [s; a; b] -> drmg_substring s a b
+    | "error", [v] -> drmg_error v
+    | _, _ -> failwith ("DRMG: wrong number of arguments to " ^ op)
+
+
+(* interp *)
+let rec interp (e : exprC) (env : env) : value =
+    match e with
+    | NumC {n} -> NumV {n}
+    | StrC {s} -> StrV {s}
+    | IdC {x} -> lookup x env
+    | LamC {params; body} -> ClosV {params; body; env}
+    | IfC {test; thn; els} -> 
+        (match interp test env with 
+        | BoolV {b = true} -> interp thn env
+        | BoolV {b = false} -> interp els env
+        | v -> failwith ("DRMG: if test must be a boolean, got " ^ serialize v))
+    | AppC {f; args} ->
+        let fv = interp f env in
+        let argvs = List.map (fun a -> interp a env) args in
+        (match fv with
+        | ClosV {params; body; env = clo_env} ->
+            if List.length params = List.length argvs
+                then interp body (extend_star params argvs clo_env)
+                else failwith (Printf.sprintf "DRMG: function expects %d argument(s) but got %d" (List.length params) (List.length argvs))
+        | PrimV {op} -> apply_prim op argvs
+        | v -> failwith ("DRMG: can't apply a non-function: " ^ serialize v))
 
 
 
