@@ -1,5 +1,4 @@
 # require "sexplib";;
-# open Sexplib;;
 
 (* Expressions *)
 type exprC = 
@@ -28,6 +27,20 @@ let rec lookup (x : string) (env : env) : value =
     match env with
     | [] -> failwith ("unbound identifier: " ^ x)
     | {name; v} :: rest -> if name = x then v else lookup x rest
+
+(* top environment *)
+let top_env : env =
+    [{name = "true"; v = BoolV {b = true }};
+    {name = "false"; v = BoolV {b = false }};
+    {name = "+"; v = PrimV {op = "+"}};
+    {name = "-"; v = PrimV {op = "-"}};
+    {name = "*"; v = PrimV {op = "*"}};
+    {name = "/"; v = PrimV {op = "/"}};
+    {name = "<="; v = PrimV {op = "<="}};
+    {name = "equal?"; v = PrimV {op = "equal?"}};
+    {name = "substring"; v = PrimV {op = "substring"}};
+    {name = "strlen"; v = PrimV {op = "strlen"}};
+    {name = "error"; v = PrimV {op = "error"}}]
 
 
 
