@@ -1,3 +1,6 @@
+# require "sexplib";;
+# open Sexplib;;
+
 (* Expressions *)
 type exprC = 
     | NumC of {n : float}
