@@ -107,8 +107,11 @@ let () =
     assert (lookup "x" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 3.0 });
     assert (lookup "y" [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = NumV { n = 4.0 });
     assert (extend {name = "z"; v = NumV { n = 5.0 }} [{name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}] = [{name = "z"; v = NumV { n = 5.0 }}; {name = "x"; v = NumV { n = 3.0 }}; {name = "y"; v = NumV { n = 4.0 }}]);
-    assert (serialize (NumV { n = 10.0 }) = "10.");
-    assert (serialize (BoolV { b = true }) = "true");
-    assert (serialize (StrV { s = "hello" }) = "\"hello\"");
-    assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = "#<closure>");
-    assert (serialize (PrimV { op = "+" }) = "#<primop>");
+    
+
+(* Serialize Test Cases *)
+assert (serialize (NumV { n = 10.0 }) = "10.");
+assert (serialize (BoolV { b = true }) = "true");
+assert (serialize (StrV { s = "hello" }) = "\"hello\"");
+assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = "#<closure>");
+assert (serialize (PrimV { op = "+" }) = "#<primop>");
