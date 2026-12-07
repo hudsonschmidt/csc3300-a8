@@ -67,23 +67,23 @@ type sexp =
 (* arith *)
 let arith (op : string) (l : value) (r : value) : value = 
     match l, r with 
-    | [NumV {n = x}; NumV {n = y}] -> 
-        match op with
+    | NumV {n = x}, NumV {n = y} -> 
+        (match op with
         | "+" -> NumV {n = x +. y}
         | "-" -> NumV {n = x -. y}
         | "*" -> NumV {n = x *. y}
         | "/" -> if y = 0.0 then failwith "DRMG: division by zero" else NumV {n = x /. y}
-        | _ -> BoolV {n = x <= b}
+        | "<=" -> BoolV {b = x <= y}
+        | _ -> failwith "DRMG: unknown operator")
     | _, _ -> failwith "DRMG: expects two numbers"
 
-
-(* 
-match a, b with
-| pattern1, pattern2 -> result1
-| pattern3, pattern4 -> result2
-| …, …-> result3
-
-*)
+(* equal *)
+let drmg_equal (a : value) (b : value) : bool = 
+    match a, b with 
+    | NumV {n = x}, NumV {n = y} -> x = y
+    | BoolV {b = x}, BoolV {b = y} -> x = y
+    | StrV {s = x}, StrV {s = y} -> x = y
+    | _, _ -> false
 
 
 (* Expression Test Cases *)
