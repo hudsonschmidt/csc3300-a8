@@ -85,11 +85,9 @@ let drmg_equal (a : value) (b : value) : bool =
     | StrV {s = x}, StrV {s = y} -> x = y
     | _, _ -> false
 
-(* error primitive handler - probably move this into something *)
-let error (v : value) : value =
-    match v with
-    | [v] -> failwith ("DRMG user-error: " ^ serialize (v))
-    | _ -> failwith "DRMG error: expects one argument"
+(* error *)
+let drmg_error (v : value) : value =
+    let msg = serialize v in failwith ("DRMG user-error: " ^ msg)
 
 
 (* Expression Test Cases *)
@@ -127,9 +125,10 @@ assert (serialize (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) 
 assert (serialize (PrimV { op = "+" }) = "#<primop>");
 
 (* Error Test Cases *)
-assert (error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
-assert (error (BoolV { b = true }) = failwith "DRMG user-error: true");
-assert (error (BoolV { b = false }) = failwith "DRMG user-error: false");
-assert (error (StrV { s = "got your nose"} ) = failwith "DRMG user-error: \"got your nose\"");
-assert (error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG user-error: #<closure>");
-assert (error (PrimV { op = "+" }) = failwith "DRMG user-error: #<primop>");
+(* Needs OUint2 for testing *)
+(* assert (drmg_error (NumV { n = 3.0 }) = failwith "DRMG user-error: 3.0");
+assert (drmg_error (BoolV { b = true }) = failwith "DRMG user-error: true");
+assert (drmg_error (BoolV { b = false }) = failwith "DRMG user-error: false");
+assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG user-error: \"got your nose\"");
+assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG user-error: #<closure>");
+assert (drmg_error (PrimV { op = "+" }) = failwith "DRMG user-error: #<primop>"); *)
