@@ -1,0 +1,4 @@
+(executable
+ (name main)
+ (libraries sexplib ounit2)
+ (flags (:standard -w -27-32-33)))

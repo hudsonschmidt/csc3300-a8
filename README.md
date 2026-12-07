@@ -5,3 +5,9 @@ https://docs.google.com/document/d/1aTtEJpouaWfo3ByrfW-8NPN0BUJkhVhdMuL7agXnB3c/
 
 extension for vscode:
 https://marketplace.visualstudio.com/items?itemName=ocamllabs.ocaml-platform
+
+## Building Project
+dune build
+
+## Running project
+dune exec ./main.exe
