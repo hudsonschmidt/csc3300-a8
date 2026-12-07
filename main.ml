@@ -25,7 +25,10 @@ and env = binding list
 
 (* lookup *)
 (* extend *)
-
+let rec lookup (x : string) (env : env) : value =
+    match env with
+    | [] -> failwith ("unbound identifier: " ^ x)
+    | {name; v} :: rest -> if name = x then v else lookup x rest
 
 
 
