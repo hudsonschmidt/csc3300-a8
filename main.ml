@@ -23,13 +23,13 @@ type value =
 and binding = {name : string; v : value}
 and env = binding list
 
-(* lookup *)
+(* look up a variable in the env from front to back and return the value and error if x is unbound *)
 let rec lookup (x : string) (env : env) : value =
     match env with
     | [] -> failwith ("unbound identifier: " ^ x)
     | {name; v} :: rest -> if name = x then v else lookup x rest
 
-(* extend *)
+(* return env with new binding added to the front *)
 let extend (x : binding) (env : env) : env =
     x :: env
 
@@ -37,7 +37,7 @@ let extend (x : binding) (env : env) : env =
 let extend_star (names : string list) (vals : value list) (env : env) : env =
     List.map2 (fun name v -> {name; v}) names vals @ env
 
-(* top environment *)
+(* the environment every program starts in *)
 let top_env : env =
     [{name = "true"; v = BoolV {b = true }};
     {name = "false"; v = BoolV {b = false }};
@@ -51,7 +51,7 @@ let top_env : env =
     {name = "strlen"; v = PrimV {op = "strlen"}};
     {name = "error"; v = PrimV {op = "error"}}]
 
-(* serialize *)
+(* accept any DRMG4 value v and return a string *)
 let serialize (v : value) : string =
     match v with
     | NumV {n} -> string_of_float n
@@ -60,7 +60,7 @@ let serialize (v : value) : string =
     | ClosV {params; body; env} -> "#<closure>"
     | PrimV {op} -> "#<primop>"
 
-(* arith *)
+(* apply bin primitive op to l and r and error if either isn't a number or on div by zero *)
 let arith (op : string) (l : value) (r : value) : value = 
     match l, r with 
     | NumV {n = x}, NumV {n = y} -> 
@@ -73,7 +73,7 @@ let arith (op : string) (l : value) (r : value) : value =
         | _ -> failwith "DRMG: unknown operator")
     | _, _ -> failwith "DRMG: expects two numbers"
 
-(* substring *)
+(* return substring from start and end values*)
 let drmg_substring (s : value) (start : value) (ending : value) : value =
     match s, start, ending with
     | StrV {s}, NumV {n = start}, NumV {n = ending} ->
@@ -86,13 +86,13 @@ let drmg_substring (s : value) (start : value) (ending : value) : value =
     | _, _, _ -> failwith "DRMG: expects a string and two numbers"
 
 
-(* strlen *)
+(* return len of strings *)
 let drmg_strlen (s : value) : value =
     match s with
     | StrV {s} -> NumV {n = float_of_int (String.length s)}
     |_ -> failwith "DRMG: expects a string"
 
-(* equal *)
+(* return true if a and b are both numbers, booleans, or strings with same value and false otherwise *)
 let drmg_equal (a : value) (b : value) : bool = 
     match a, b with 
     | NumV {n = x}, NumV {n = y} -> x = y
@@ -115,7 +115,7 @@ let apply_prim (op : string) (args : value list) : value =
     | _, _ -> failwith ("DRMG: wrong number of arguments to " ^ op)
 
 
-(* interp *)
+(* return the value of expression e and look up vars in env *)
 let rec interp (e : exprC) (env : env) : value =
     match e with
     | NumC {n} -> NumV {n}
