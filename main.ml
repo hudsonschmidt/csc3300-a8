@@ -48,4 +48,8 @@ let () =
     assert (IfC { test = NumC { n = 3.0 }; 
                 thn = IdC { x = "a" }; 
                 els = StrC { s = "abc" }} = IfC { test = NumC { n = 3.0 }; 
-                thn = IdC { x = "a" }; els = StrC { s = "abc" }})
+                thn = IdC { x = "a" }; els = StrC { s = "abc" }});
+    assert (LamC { params = ["ab";"cd"]; body = IdC { x = "a"}} = 
+            LamC {params = ["ab";"cd"]; body = IdC { x = "a"}});
+    assert (AppC { f = NumC { n = 3.0 }; args = [IdC { x = "a" }; IdC { x = "b" }; IdC { x = "c" }]} =
+            AppC { f = NumC { n = 3.0 }; args = [IdC { x = "a" }; IdC { x = "b"}; IdC { x = "c" }]})
