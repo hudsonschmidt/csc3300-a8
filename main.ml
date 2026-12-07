@@ -17,3 +17,6 @@ type value =
 
 and binding = { name : string; v : value }
 and env = binding list
+
+(* Test Cases *)
+let () = assert (NumC { n = 3.0 } = NumC { n = 3.0 })
