@@ -54,6 +54,29 @@ type sexp =
 *)
 
 
+
+(* arith *)
+let arith (op : string) (l : value) (r : value) : value = 
+    match l, r with 
+    | [NumV {n = x}; NumV {n = y}] -> 
+        match op with
+        | "+" -> NumV {n = x +. y}
+        | "-" -> NumV {n = x -. y}
+        | "*" -> NumV {n = x *. y}
+        | "/" -> if y = 0.0 then failwith "DRMG: division by zero" else NumV {n = x /. y}
+        | _ -> BoolV {n = x <= b}
+    | _, _ -> failwith "DRMG: expects two numbers"
+
+
+(* 
+match a, b with
+| pattern1, pattern2 -> result1
+| pattern3, pattern4 -> result2
+| …, …-> result3
+
+*)
+
+
 (* Test Cases *)
 let () = 
     assert (NumC { n = 3.0 } = NumC { n = 3.0 });
