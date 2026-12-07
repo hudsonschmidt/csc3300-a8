@@ -255,6 +255,18 @@ assert (string_of_sexp (SStr "") = "\"\"");
 assert (string_of_sexp (SList []) = "{}");
 assert (string_of_sexp (SList [SNum 5.0]) = "{5}");
 
+(* interp Test Cases *)
+assert (interp (NumC { n = 3.0 }) top_env = NumV { n = 3.0 });
+assert (interp (StrC { s = "abc" }) top_env = StrV { s = "abc" });
+assert (interp (IdC { x = "true" }) top_env = BoolV { b = true });
+assert (interp (LamC { params = ["x"]; body = IdC { x = "x" }}) top_env =
+        ClosV { params = ["x"]; body = IdC { x = "x" }; env = top_env });
+assert (interp (IfC { test = IdC { x = "true" }; thn = NumC { n = 1.0 }; els = NumC { n = 2.0 }}) top_env =
+        NumV { n = 1.0 });
+assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args = [NumC { n = 3.0 }]}) top_env =
+        NumV { n = 3.0 });
+
+
 (* check_dups Test Cases*)
 assert (check_dups [] (SList []) = ());
 assert (check_dups ["x"] (SSym "x") = ());
