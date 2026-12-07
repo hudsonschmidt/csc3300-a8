@@ -1,6 +1,5 @@
-(* # require "sexplib";;
-# open Sexplib;; *)
-(* open OUnit2 *)
+open Sexplib
+open OUnit2
 
 (* Expressions *)
 type exprC = 
@@ -57,8 +56,8 @@ let serialize (v : value) : string =
     | NumV {n} -> string_of_float n
     | BoolV {b} -> string_of_bool b
     | StrV {s} -> "\"" ^ s ^ "\""
-    | ClosV {params; body; env} -> "#<closure>"
-    | PrimV {op} -> "#<primop>"
+    | ClosV _ -> "#<closure>"
+    | PrimV _ -> "#<primop>"
 
 (* apply bin primitive op to l and r and error if either isn't a number or on div by zero *)
 let arith (op : string) (l : value) (r : value) : value = 
@@ -182,7 +181,7 @@ let () =
     assert (try ignore (arith "~" (NumV {n = 2.}) (NumV {n = 4.})); false
             with Failure msg -> msg = "DRMG: unknown operator");
 
-(* equal *)
+(* equal Test Cases *)
     assert (drmg_equal (NumV {n = 1.}) (NumV {n = 1.}) = true);
     assert (drmg_equal (NumV {n = 1.}) (NumV {n = 2.}) = false);
     assert (drmg_equal (NumV {n = 1.}) (StrV {s = "a"}) = false);
@@ -204,13 +203,10 @@ assert (drmg_substring (StrV { s = "hello" }) (NumV { n = 1.0 }) (NumV { n = 3.0
 assert (drmg_substring (StrV { s = "got your nose" }) (NumV { n = 9.0 }) (NumV { n = 13.0 }) = StrV { s = "nose" });
 assert (drmg_substring (StrV { s = "We got OCaml Assignment 4 after GTA VI" }) (NumV { n = 32.0 }) (NumV { n = 35.0 }) = StrV { s = "GTA" });
 
-(* equal Test Cases *)
-
 (* Error Test Cases *)
-(* Needs OUint2 for testing *)
-(* assert_raises (drmg_error (NumV { n = 3.0 }) = failwith "DRMG: user-error: 3.0");
-assert (drmg_error (BoolV { b = true }) = failwith "DRMG: user-error: true");
-assert (drmg_error (BoolV { b = false }) = failwith "DRMG: user-error: false");
-assert (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG: user-error: \"got your nose\"");
-assert (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG: user-error: #<closure>");
-assert (drmg_error (PrimV { op = "+" }) = failwith "DRMG: user-error: #<primop>"); *)
+assert_raises (Failure "DRMG: user-error: 3.0") (fun () -> (drmg_error (NumV { n = 3.0 }) = failwith "DRMG: user-error: 3.0"));
+assert_raises (Failure "DRMG: user-error: true") (fun () -> (drmg_error (BoolV { b = true }) = failwith "DRMG: user-error: true"));
+assert_raises (Failure "DRMG: user-error: false") (fun () -> (drmg_error (BoolV { b = false }) = failwith "DRMG: user-error: false"));
+assert_raises (Failure "DRMG: user-error: \"got your nose\"") (fun () -> (drmg_error (StrV { s = "got your nose"} ) = failwith "DRMG: user-error: \"got your nose\""));
+assert_raises (Failure "DRMG: user-error: #<closure>") (fun () -> (drmg_error (ClosV { params = ["x"]; body = NumC { n = 3.0 }; env = [] }) = failwith "DRMG: user-error: #<closure>"));
+assert_raises (Failure "DRMG: user-error: #<primop>") (fun () -> (drmg_error (PrimV { op = "+" }) = failwith "DRMG: user-error: #<primop>"));
