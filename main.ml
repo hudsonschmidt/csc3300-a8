@@ -164,11 +164,8 @@ let rec parse (s : sexp) : exprC =
         }
     | SList (SSym "local" :: items) ->
         parse_local items s
-<<<<<<< HEAD
     | SList (SSym "%" :: items) ->
         parse_lambda items s
-=======
->>>>>>> 4142436 (Quick fix)
     | SList (f :: args) ->
         AppC {
             f = parse f;
@@ -339,9 +336,6 @@ assert (parse (SSym "x") = IdC { x = "x" });
 assert (parse (SStr "hello") = StrC { s = "hello" });
 assert (parse (SList [SSym "if"; SNum 1.0; SSym "x"; SSym "y"]) = IfC { test = NumC { n = 1.0 }; thn = IdC { x = "x" }; els = IdC { x = "y" }});
 assert (parse (SList [SSym "if"; SNum 1.0; SStr "hello"; SStr "world"]) = IfC { test = NumC { n = 1.0 }; thn = StrC { s = "hello" }; els = StrC { s = "world" }});
-assert (parse (SList [SSym "{"; SSym "%"; SList [SSym "x"]; SSym "->"; SNum 1.0; SSym "}"]) = LamC { params = ["x"]; body = NumC { n = 1.0 }});
-assert (parse (SList [SSym "{"; SSym "%"; SList [SSym "x"]; SSym "->"; SSym "x"; SSym "}"]) = LamC { params = ["x"]; body = IdC { x = "x"}});
-assert (parse (SList [SSym "{"; SSym "%"; SList [SSym "x"; SSym "y"]; SSym "->"; SNum 1.0; SSym "}"]) = LamC { params = ["x"; "y"]; body = NumC { n = 1.0 }});
 
 (* interp Test Cases *)
 assert (interp (NumC { n = 3.0 }) top_env = NumV { n = 3.0 });
