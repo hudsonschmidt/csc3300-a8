@@ -182,6 +182,10 @@ let rec interp (e : exprC) (env : env) : value =
         | PrimV {op} -> apply_prim op argvs
         | v -> failwith ("DRMG: can't apply a non-function: " ^ serialize v))
 
+(* parse and interpret the program s and returns its serialized value *)
+let top_interp (s : sexp) : string =
+    serialize (interp (parse s) top_env)
+
 
 (* check_dups *)
 let rec check_dups (names : string list) (whole : sexp) : unit =
