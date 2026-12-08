@@ -164,7 +164,8 @@ let rec parse (s : sexp) : exprC =
         }
     | SList (SSym "local" :: items) ->
         parse_local items s
-
+    | SList (SSym "%" :: items) ->
+        parse_lambda items s
     | SList (f :: args) ->
         AppC {
             f = parse f;
@@ -199,6 +200,21 @@ and parse_local (items : sexp list) (whole : sexp) : exprC =
     | _ ->
         failwith ("DRMG: malformed local expression "
                     ^ string_of_sexp whole)
+(* parse a % expression into a LamC *)
+and parse_lambda (items : sexp list) (whole : sexp) : exprC =
+    match List.rev items with
+    | body :: SSym "->" :: rev_params ->
+        let names =
+            List.map
+                (fun p ->
+                    match p with
+                    | SSym name -> name
+                    | _ -> failwith ("DRMG: malformed % expression " ^ string_of_sexp whole))
+                (List.rev rev_params)
+        in
+        LamC {params = check_names names whole; body = parse body}
+    | _ ->
+        failwith ("DRMG: malformed % expression " ^ string_of_sexp whole)
 
 (* return the value of expression e and look up vars in env *)
 let rec interp (e : exprC) (env : env) : value =
