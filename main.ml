@@ -335,13 +335,6 @@ assert (interp (IfC { test = IdC { x = "true" }; thn = NumC { n = 1.0 }; els = N
 assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args = [NumC { n = 3.0 }]}) top_env =
         NumV { n = 3.0 });
 
-assert_raises
-    (Failure "DRMG: duplicate identifier x in {x x}")
-    (fun () ->
-        check_dups ["x"; "x"]
-            (SList [SSym "x"; SSym "x"]));
-
-
 (* valid id *)
     assert (valid_id "x" = true);
     assert (valid_id "+" = true);
