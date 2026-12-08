@@ -351,7 +351,7 @@ assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args 
     assert (has_duplicates ["x"] = false);
     assert (has_duplicates ["x"; "y"; "z"] = false);
     assert (has_duplicates ["x"; "y"; "x"] = true);
-    assert (has_duplicates ["a"; "a"] = true)
+    assert (has_duplicates ["a"; "a"] = true);
 
 
 
