@@ -164,8 +164,11 @@ let rec parse (s : sexp) : exprC =
         }
     | SList (SSym "local" :: items) ->
         parse_local items s
+<<<<<<< HEAD
     | SList (SSym "%" :: items) ->
         parse_lambda items s
+=======
+>>>>>>> 4142436 (Quick fix)
     | SList (f :: args) ->
         AppC {
             f = parse f;
@@ -369,13 +372,9 @@ assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args 
     assert (has_duplicates ["x"; "y"; "x"] = true);
     assert (has_duplicates ["a"; "a"] = true);
 
-
-
 (* parse_local Test Cases *)
 (* One binding *)
-assert (
-    parse (SList [
-        SSym "local";
+assert (parse (SList [SSym "local";
         SList [SSym "x"; SSym "="; SNum 5.0];
         SSym "in";
         SSym "x" ]) =
