@@ -192,19 +192,6 @@ let top_interp (s : sexp) : string =
     serialize (interp (parse s) top_env)
 
 
-(* check_dups *)
-let rec check_dups (names : string list) (whole : sexp) : unit =
-    match names with
-    | [] -> ()
-    | first :: rest when List.mem first rest ->
-        failwith
-        (Printf.sprintf
-        "DRMG: duplicate identifier %s in %s"
-        first (string_of_sexp whole))
-    | _ :: rest ->
-        check_dups rest whole
-
-
 (* --- Tests --- *)    
 
 (* Expression Test Cases *)
@@ -311,12 +298,6 @@ assert (interp (IfC { test = IdC { x = "true" }; thn = NumC { n = 1.0 }; els = N
         NumV { n = 1.0 });
 assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args = [NumC { n = 3.0 }]}) top_env =
         NumV { n = 3.0 });
-
-(* check_dups Test Cases*)
-assert (check_dups [] (SList []) = ());
-assert (check_dups ["x"] (SSym "x") = ());
-assert (check_dups ["x"; "y"; "z"]
-        (SList [SSym "x"; SSym "y"; SSym "z"]) = ());
 
 assert_raises
     (Failure "DRMG: duplicate identifier x in {x x}")
