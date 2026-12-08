@@ -7,6 +7,10 @@
 extension for vscode:
 <https://marketplace.visualstudio.com/items?itemName=ocamllabs.ocaml-platform>
 
+## Installing dependencies
+
+opam install dune sexplib ounit2
+
 ## Building Project
 
 dune build
