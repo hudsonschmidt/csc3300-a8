@@ -341,6 +341,27 @@ assert_raises
         check_dups ["x"; "x"]
             (SList [SSym "x"; SSym "x"]));
 
+
+(* valid id *)
+    assert (valid_id "x" = true);
+    assert (valid_id "+" = true);
+    assert (valid_id "equal?" = true);
+    assert (valid_id "if" = false);
+    assert (valid_id "=" = false);
+    assert (valid_id "local" = false);
+    assert (valid_id "%" = false);
+    assert (valid_id "->" = false);
+    assert (valid_id "in" = false);
+
+(* has_duplicates *)
+    assert (has_duplicates [] = false);
+    assert (has_duplicates ["x"] = false);
+    assert (has_duplicates ["x"; "y"; "z"] = false);
+    assert (has_duplicates ["x"; "y"; "x"] = true);
+    assert (has_duplicates ["a"; "a"] = true)
+
+
+
 (* parse_local Test Cases *)
 (* One binding *)
 assert (
