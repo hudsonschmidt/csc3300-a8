@@ -223,18 +223,9 @@ let rec interp (e : exprC) (env : env) : value =
         | PrimV {op} -> apply_prim op argvs
         | v -> failwith ("DRMG: can't apply a non-function: " ^ serialize v))
 
-
-(* check_dups *)
-let rec check_dups (names : string list) (whole : sexp) : unit =
-    match names with
-    | [] -> ()
-    | first :: rest when List.mem first rest ->
-        failwith
-        (Printf.sprintf
-        "DRMG: duplicate identifier %s in %s"
-        first (string_of_sexp whole))
-    | _ :: rest ->
-        check_dups rest whole
+(* parse and interpret the program s and returns its serialized value *)
+let top_interp (s : sexp) : string =
+    serialize (interp (parse s) top_env)
 
 
 (* --- Tests --- *)    
@@ -329,6 +320,9 @@ assert (parse (SSym "x") = IdC { x = "x" });
 assert (parse (SStr "hello") = StrC { s = "hello" });
 assert (parse (SList [SSym "if"; SNum 1.0; SSym "x"; SSym "y"]) = IfC { test = NumC { n = 1.0 }; thn = IdC { x = "x" }; els = IdC { x = "y" }});
 assert (parse (SList [SSym "if"; SNum 1.0; SStr "hello"; SStr "world"]) = IfC { test = NumC { n = 1.0 }; thn = StrC { s = "hello" }; els = StrC { s = "world" }});
+assert (parse (SList [SSym "{"; SSym "%"; SList [SSym "x"]; SSym "->"; SNum 1.0; SSym "}"]) = LamC { params = ["x"]; body = NumC { n = 1.0 }});
+assert (parse (SList [SSym "{"; SSym "%"; SList [SSym "x"]; SSym "->"; SSym "x"; SSym "}"]) = LamC { params = ["x"]; body = IdC { x = "x"}});
+assert (parse (SList [SSym "{"; SSym "%"; SList [SSym "x"; SSym "y"]; SSym "->"; SNum 1.0; SSym "}"]) = LamC { params = ["x"; "y"]; body = NumC { n = 1.0 }});
 
 (* interp Test Cases *)
 assert (interp (NumC { n = 3.0 }) top_env = NumV { n = 3.0 });
@@ -340,12 +334,6 @@ assert (interp (IfC { test = IdC { x = "true" }; thn = NumC { n = 1.0 }; els = N
         NumV { n = 1.0 });
 assert (interp (AppC { f = LamC { params = ["x"]; body = IdC { x = "x" }}; args = [NumC { n = 3.0 }]}) top_env =
         NumV { n = 3.0 });
-
-(* check_dups Test Cases*)
-assert (check_dups [] (SList []) = ());
-assert (check_dups ["x"] (SSym "x") = ());
-assert (check_dups ["x"; "y"; "z"]
-        (SList [SSym "x"; SSym "y"; SSym "z"]) = ());
 
 assert_raises
     (Failure "DRMG: duplicate identifier x in {x x}")
