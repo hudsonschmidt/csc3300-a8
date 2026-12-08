@@ -154,10 +154,51 @@ let check_names (names : string list) (s : sexp) : string list =
 let rec parse (s : sexp) : exprC =
     match s with
     | SNum n -> NumC {n}
-    | SSym x -> IdC {x}
+    | SSym x when valid_id x -> IdC {x}
     | SStr s -> StrC {s}
-    | SList [SSym "if"; test; thn; els] -> IfC {test = parse (test); thn = parse (thn); els = parse (els)}
-    | _ -> failwith ("DRMG: can't parse " ^ string_of_sexp s)
+    | SList [SSym "if"; test; thn; els] ->
+        IfC {
+            test = parse test;
+            thn = parse thn;
+            els = parse els
+        }
+    | SList (SSym "local" :: items) ->
+        parse_local items s
+
+    | SList (f :: args) ->
+        AppC {
+            f = parse f;
+            args = List.map parse args
+        }
+    | _ ->
+        failwith ("DRMG: can't parse " ^ string_of_sexp s)
+
+(* parse local bindings and desugar them into function application, signaling an error, 
+   for malformed bindings of invalid identifiers *)
+and parse_local (items : sexp list) (whole : sexp) : exprC =
+    match List.rev items with
+    | body :: SSym "in" :: rev_bindings ->
+        let bindings = List.rev rev_bindings in
+        let names, expressions =
+        List.split
+        (List.map
+            (fun binding ->
+                match binding with
+                | SList [SSym name; SSym "="; expr] -> 
+                    (name, expr)
+                | _ ->
+                    failwith
+                    ("DRMG: malformed local binding in "
+                    ^ string_of_sexp whole))
+            bindings)
+        in let params = check_names names whole in
+        AppC {
+            f = LamC {params; body = parse body};
+            args = List.map parse expressions
+        }
+    | _ ->
+        failwith ("DRMG: malformed local expression "
+                    ^ string_of_sexp whole)
 
 (* return the value of expression e and look up vars in env *)
 let rec interp (e : exprC) (env : env) : value =
@@ -311,3 +352,42 @@ assert_raises
     (fun () ->
         check_dups ["x"; "x"]
             (SList [SSym "x"; SSym "x"]));
+
+(* parse_local Test Cases *)
+(* One binding *)
+assert (
+    parse (SList [
+        SSym "local";
+        SList [SSym "x"; SSym "="; SNum 5.0];
+        SSym "in";
+        SSym "x" ]) =
+    AppC {
+        f = LamC {params = ["x"]; body = IdC {x = "x"}};
+        args = [NumC {n = 5.0}]
+    }
+);
+(* Multiple bindings *)
+assert (
+    parse (SList [
+        SSym "local";
+        SList [SSym "x"; SSym "="; SNum 5.0];
+        SList [SSym "y"; SSym "="; SNum 10.0];
+        SSym "in";
+        SSym "y" ]) =
+    AppC {
+        f = LamC {params = ["x"; "y"]; body = IdC {x = "y"}};
+        args = [NumC {n = 5.0}; NumC {n = 10.0}]
+    }
+);
+(* No bindings *)
+assert (
+    parse (SList [
+        SSym "local";
+        SSym "in";
+        SNum 5.0
+    ]) =
+    AppC {
+        f = LamC {params = []; body = NumC {n = 5.0}};
+        args = []
+    }
+);
